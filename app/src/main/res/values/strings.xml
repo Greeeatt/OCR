@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LensText</string>
+    <string name="home_title">Текст на фотографии</string>
+    <string name="home_subtitle">Выделяйте, копируйте и отправляйте текст прямо с изображения</string>
+    <string name="take_photo">Сфотографировать</string>
+    <string name="choose_photo">Выбрать из галереи</string>
+    <string name="offline_note">Русский и английский · Работает без интернета</string>
+    <string name="flash_auto">Вспышка: авто</string>
+    <string name="flash_on">Вспышка: вкл.</string>
+    <string name="flash_off">Вспышка: выкл.</string>
+    <string name="editor_title">Выделите текст на фото</string>
+    <string name="copy_selected">Копировать</string>
+    <string name="share_selected">Поделиться</string>
+    <string name="copy_all">Весь текст</string>
+    <string name="share_all">Отправить всё</string>
+    <string name="edit_text">Изменить</string>
+    <string name="retry_ocr">Повторить OCR</string>
+    <string name="clear_selection">Сбросить</string>
+</resources>
