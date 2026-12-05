@@ -58,9 +58,13 @@ class CameraActivity : AppCompatActivity() {
                 val rotation = previewView.display?.rotation ?: Surface.ROTATION_0
                 val preview = Preview.Builder().setTargetRotation(rotation).build()
                     .also { it.setSurfaceProvider(previewView.surfaceProvider) }
-                capture = ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
-                    .setTargetRotation(rotation).setFlashMode(flashMode).build()
-                camera = provider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, preview, capture)
+                val imageCapture = ImageCapture.Builder()
+                    .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+                    .setTargetRotation(rotation)
+                    .setFlashMode(flashMode)
+                    .build()
+                capture = imageCapture
+                camera = provider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, preview, imageCapture)
                 hasFlash = camera?.cameraInfo?.hasFlashUnit() == true
                 flash.isEnabled = hasFlash
                 updateFlashLabel()
