@@ -74,9 +74,10 @@ class PhotoSelectionView @JvmOverloads constructor(
             override fun onScale(detector: ScaleGestureDetector): Boolean {
                 val current = currentScale()
                 val desired = (current * detector.scaleFactor).coerceIn(fitScale, fitScale * 8f)
-                if (current > 0f) imageMatrix.postScale(
-                    desired / current, detector.focusX, detector.focusY
-                )
+                if (current > 0f) {
+                    val factor = desired / current
+                    imageMatrix.postScale(factor, factor, detector.focusX, detector.focusY)
+                }
                 invalidate()
                 return true
             }
