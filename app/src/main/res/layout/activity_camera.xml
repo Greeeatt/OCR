@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="#101114">
+    <androidx.camera.view.PreviewView android:id="@+id/cameraPreview"
+        android:layout_width="match_parent" android:layout_height="match_parent" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_gravity="top" android:gravity="center_vertical"
+        android:orientation="horizontal" android:padding="16dp">
+        <com.google.android.material.button.MaterialButton android:id="@+id/cameraClose"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content" android:layout_height="48dp"
+            android:text="Назад" android:textAllCaps="false" />
+        <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/cameraFlash"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content" android:layout_height="48dp"
+            android:text="@string/flash_auto" android:textAllCaps="false" />
+    </LinearLayout>
+    <com.google.android.material.button.MaterialButton android:id="@+id/cameraShutter"
+        android:layout_width="76dp" android:layout_height="76dp"
+        android:layout_gravity="bottom|center_horizontal" android:layout_marginBottom="34dp"
+        android:contentDescription="Сделать снимок" android:text="●" android:textSize="25sp"
+        app:cornerRadius="40dp" />
+</FrameLayout>
