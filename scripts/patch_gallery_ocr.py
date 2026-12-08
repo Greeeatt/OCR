@@ -3,7 +3,6 @@
 from pathlib import Path
 import re
 import sys
-import xml.etree.ElementTree as ET
 
 if len(sys.argv) != 2:
     raise SystemExit("usage: patch_gallery_ocr.py <apktool-decoded-dir>")
@@ -37,13 +36,13 @@ for old, new in authority_map.items():
     manifest_text = manifest_text.replace(old, new)
 
 # A shared UID cannot be reused by an app signed with a different certificate.
-manifest_text = re.sub(r'\\s+android:sharedUserId="[^"]+"', "", manifest_text)
-manifest_text = re.sub(r'\\s+android:sharedUserMaxSdkVersion="[^"]+"', "", manifest_text)
+manifest_text = re.sub(r'\s+android:sharedUserId="[^"]+"', "", manifest_text)
+manifest_text = re.sub(r'\s+android:sharedUserMaxSdkVersion="[^"]+"', "", manifest_text)
 
 activity = (
     '    <activity android:name="com.gallery20.ocr.GalleryOcrActivity" '
     'android:exported="false" android:label="@string/str_ocr" '
-    'android:theme="@android:style/Theme.Material.Light.NoActionBar" />\\n'
+    'android:theme="@android:style/Theme.Material.Light.NoActionBar" />\n'
 )
 if "</application>" not in manifest_text:
     raise SystemExit("AndroidManifest.xml has no application closing tag")
@@ -53,7 +52,7 @@ manifest.write_text(manifest_text, encoding="utf-8")
 # Reuse the next free resource ID in the existing application package.
 public_text = public_xml.read_text(encoding="utf-8")
 public_entries = re.findall(
-    r'<public\\s+type="id"\\s+name="([^"]+)"\\s+id="(0x[0-9a-fA-F]+)"',
+    r'<public\s+type="id"\s+name="([^"]+)"\s+id="(0x[0-9a-fA-F]+)"',
     public_text,
 )
 existing = {name: int(resource_id, 16) for name, resource_id in public_entries}
@@ -63,7 +62,7 @@ else:
     resource_id = max(existing.values(), default=0x7F080000) + 1
     if resource_id > 0x7F08FFFF:
         raise SystemExit("no free Gallery ID resource slot remains")
-    line = f'    <public type="id" name="menu_ocr" id="0x{resource_id:08x}" />\\n'
+    line = f'    <public type="id" name="menu_ocr" id="0x{resource_id:08x}" />\n'
     if "</resources>" not in public_text:
         raise SystemExit("public.xml has no resources closing tag")
     public_text = public_text.replace("</resources>", line + "</resources>", 1)
@@ -73,16 +72,16 @@ ids_xml = root / "res/values/ids.xml"
 if ids_xml.exists():
     ids_text = ids_xml.read_text(encoding="utf-8")
     if 'name="menu_ocr"' not in ids_text:
-        ids_text = ids_text.replace("</resources>", '    <item type="id" name="menu_ocr" />\\n</resources>', 1)
+        ids_text = ids_text.replace("</resources>", '    <item type="id" name="menu_ocr" />\n</resources>', 1)
 else:
-    ids_text = '<?xml version="1.0" encoding="utf-8"?>\\n<resources>\\n    <item type="id" name="menu_ocr" />\\n</resources>\\n'
+    ids_text = '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <item type="id" name="menu_ocr" />\n</resources>\n'
 ids_xml.write_text(ids_text, encoding="utf-8")
 
 menu_text = top_menu.read_text(encoding="utf-8")
 if "menu_ocr" not in menu_text:
     menu_item = (
         '    <item android:id="@id/menu_ocr" android:title="@string/str_ocr" '
-        'app:showAsAction="never" />\\n'
+        'app:showAsAction="never" />\n'
     )
     menu_text = menu_text.replace("</menu>", menu_item + "</menu>", 1)
 top_menu.write_text(menu_text, encoding="utf-8")
@@ -91,7 +90,7 @@ strings_text = strings_xml.read_text(encoding="utf-8")
 if 'name="str_ocr"' not in strings_text:
     strings_text = strings_text.replace(
         "</resources>",
-        '    <string name="str_ocr">Распознать текст</string>\\n</resources>',
+        '    <string name="str_ocr">Распознать текст</string>\n</resources>',
         1,
     )
 strings_xml.write_text(strings_text, encoding="utf-8")
@@ -163,7 +162,7 @@ hook = f"""
     return v0
 .end method
 """
-fragment.write_text(fragment_text.rstrip() + "\\n" + hook, encoding="utf-8")
+fragment.write_text(fragment_text.rstrip() + "\n" + hook, encoding="utf-8")
 
 # Summarise the exact changes so CI logs capture the patched identity and ID.
 print("PATCH_OK")
