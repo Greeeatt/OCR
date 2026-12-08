@@ -37,7 +37,7 @@ jobs:
           echo "66cf4524a4a45a7f56567d08b2c9b6ec237bcdd78cee69fd4a59c8a0243aeafa  work/apktool.jar" | sha256sum --check
           java -Xmx4g -jar work/apktool.jar d -f -o work/gallery-decoded work/transsion-gallery.apk
       - name: Report integration points
-        run: python3 scripts/inspect_gallery_callbacks.py work/gallery-decoded
+        run: python3 scripts/trace_photo_viewer.py work/gallery-decoded
       - name: Save decoded source for follow-up
         uses: actions/upload-artifact@v4
         with:
@@ -45,6 +45,9 @@ jobs:
           path: |
             work/gallery-decoded/smali*/com/gallery20/activities/PhotoPagerActivity.smali
             work/gallery-decoded/smali*/com/gallery20/activities/fragment/PhotoPagerFragment.smali
+            work/gallery-decoded/smali*/com/gallery20/activities/fragment/AbsFragment.smali
+            work/gallery-decoded/smali*/com/gallery20/activities/g/*.smali
+            work/gallery-decoded/smali*/com/gallery20/activities/model/PhotoUIModel.smali
             work/gallery-decoded/res/menu/album_photo_*.xml
             work/gallery-decoded/res/values/public.xml
           if-no-files-found: warn
