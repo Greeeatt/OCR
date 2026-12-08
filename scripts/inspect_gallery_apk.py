@@ -69,7 +69,7 @@ for label, rel in [
         interesting = re.compile(
             r"^\.method .* (onCreateOptionsMenu|onOptionsItemSelected|onCreate|onActivityResult|"
             r"onMenuItemClick|onClick|onCreateContextMenu|onPrepareOptionsMenu|"
-            r"onMenuItemSelected|onContextItemSelected)\\("
+            r"onMenuItemSelected|onContextItemSelected)\("
         )
         i = 0
         while i < len(lines):
@@ -100,7 +100,7 @@ targets = {
 }
 needle_patterns = [
     re.compile(r"setOnMenuItemClickListener|onMenuItemClick|onOptionsItemSelected|onMenuItemSelected"),
-    re.compile(r"getItemId\\(\\)|getItemId"),
+    re.compile(r"getItemId\(\)|getItemId"),
 ]
 heading("Menu event wiring and exact photo-info item references")
 files = sorted(root.glob("smali*/**/*.smali"))
