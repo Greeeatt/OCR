@@ -27,13 +27,31 @@ if "GalleryOcrActivity" in manifest_text:
 # Preserve the stock Gallery installation as a separate application.
 manifest_text = manifest_text.replace('package="com.gallery20"', 'package="com.gallery20.ocr"', 1)
 
-# Isolate the clone's FileProvider authorities so both Gallery packages can coexist.
-authority_map = {
-    "com.gallery20.photoprovider": "com.gallery20.ocr.photoprovider",
-    "com.gallery20.provider": "com.gallery20.ocr.provider",
-}
-for old, new in authority_map.items():
-    manifest_text = manifest_text.replace(old, new)
+# Isolate EVERY provider authority, including FirebaseInitProvider, so the
+# stock package can remain installed. Authorities are package-scoped strings;
+# component class names and the internal com.gallery20 Java namespace stay intact.
+authority_map = {}
+authority_pattern = re.compile(r'(android:authorities=")([^"]+)(")')
+def rewrite_authorities(match):
+    rewritten = []
+    for authority in match.group(2).split(";"):
+        original = authority.strip()
+        updated = original
+        if original.startswith("com.gallery20.") and not original.startswith("com.gallery20.ocr."):
+            updated = "com.gallery20.ocr." + original[len("com.gallery20."):]
+            authority_map[original] = updated
+        rewritten.append(updated)
+    return match.group(1) + ";".join(rewritten) + match.group(3)
+
+manifest_text = authority_pattern.sub(rewrite_authorities, manifest_text)
+for original, updated in authority_map.items():
+    print(f"provider_authority: {original} -> {updated}")
+
+# Refuse to produce a clone while any provider still claims the stock namespace.
+for authority_group in authority_pattern.findall(manifest_text):
+    for authority in authority_group[1].split(";"):
+        if authority.strip().startswith("com.gallery20.") and not authority.strip().startswith("com.gallery20.ocr."):
+            raise SystemExit("provider authority still conflicts with stock Gallery: " + authority)
 
 # A shared UID cannot be reused by an app signed with a different certificate.
 manifest_text = re.sub(r'\s+android:sharedUserId="[^"]+"', "", manifest_text)
@@ -95,14 +113,15 @@ if 'name="str_ocr"' not in strings_text:
     )
 strings_xml.write_text(strings_text, encoding="utf-8")
 
-# Replace any literal references to the original provider authorities in smali.
-for smali in root.glob("smali*/**/*.smali"):
-    text = smali.read_text(encoding="utf-8", errors="replace")
-    updated = text
-    for old, new in authority_map.items():
-        updated = updated.replace(old, new)
-    if updated != text:
-        smali.write_text(updated, encoding="utf-8")
+# Update any literal copies of provider authority strings too.
+for pattern in ("smali*/**/*.smali", "res/**/*.xml"):
+    for path in root.glob(pattern):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        updated = text
+        for old, new in authority_map.items():
+            updated = updated.replace(old, new)
+        if updated != text:
+            path.write_text(updated, encoding="utf-8")
 
 # Hook the toolbar overflow action to the currently displayed item, not the
 # initial fragment argument. PhotoPagerFragment.L() returns the active media
