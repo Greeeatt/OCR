@@ -37,7 +37,7 @@ jobs:
           echo "66cf4524a4a45a7f56567d08b2c9b6ec237bcdd78cee69fd4a59c8a0243aeafa  work/apktool.jar" | sha256sum --check
           java -Xmx4g -jar work/apktool.jar d -f -o work/gallery-decoded work/transsion-gallery.apk
       - name: Report integration points
-        run: python3 scripts/inspect_gallery_apk.py work/gallery-decoded
+        run: python3 scripts/inspect_gallery_callbacks.py work/gallery-decoded
       - name: Save decoded source for follow-up
         uses: actions/upload-artifact@v4
         with:
