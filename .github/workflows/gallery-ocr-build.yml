@@ -1,0 +1,67 @@
+name: Build Transsion Gallery OCR APK
+
+on:
+  push:
+    branches:
+      - gallery-integration
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+
+      - name: Compile embedded OCR activity and download language models
+        run: gradle --no-daemon :app:assembleDebug
+
+      - name: Download original Gallery APK and Apktool
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p work
+          curl --fail --location --retry 3 --retry-all-errors \
+            "https://github.com/Greeeatt/OCR/releases/download/1/AI_v4.4.0.089.40400089.apk" \
+            -o work/transsion-gallery.apk
+          echo "388f189d2cf15b7582f628f7f09a830e0bee803d7c896eaae1a58fb38bc6a6ac  work/transsion-gallery.apk" | sha256sum --check
+          curl --fail --location --retry 3 \
+            "https://github.com/iBotPeaches/Apktool/releases/download/v2.12.1/apktool_2.12.1.jar" \
+            -o work/apktool.jar
+          echo "66cf4524a4a45a7f56567d08b2c9b6ec237bcdd78cee69fd4a59c8a0243aeafa  work/apktool.jar" | sha256sum --check
+
+      - name: Decode original Gallery APK
+        run: java -Xmx4g -jar work/apktool.jar d -f -o work/gallery-decoded work/transsion-gallery.apk
+
+      - name: Patch Gallery viewer with OCR action
+        run: python3 scripts/patch_gallery_ocr.py work/gallery-decoded
+
+      - name: Rebuild, merge OCR engine and sign Gallery APK
+        run: bash scripts/build_gallery_ocr.sh
+
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Transsion-Gallery-OCR-APK
+          path: work/Transsion-Gallery-OCR.apk
+          if-no-files-found: error
+          retention-days: 30
