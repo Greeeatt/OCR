@@ -38,6 +38,8 @@ jobs:
           java -Xmx4g -jar work/apktool.jar d -f -o work/gallery-decoded work/transsion-gallery.apk
       - name: Report integration points
         run: python3 scripts/trace_photo_viewer.py work/gallery-decoded
+      - name: Inspect PhotoPager current-item model
+        run: python3 scripts/inspect_gallery_models.py work/gallery-decoded
       - name: Save decoded source for follow-up
         uses: actions/upload-artifact@v4
         with:
