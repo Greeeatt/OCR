@@ -99,6 +99,24 @@ keytool -genkeypair -noprompt -v \
 
 "$BUILD_TOOLS/aapt" dump badging work/Transsion-Gallery-OCR.apk | tee work/apk-badging.txt
 grep -q "package: name='com.gallery20.ocr'" work/apk-badging.txt
+"$BUILD_TOOLS/aapt" dump xmltree work/Transsion-Gallery-OCR.apk AndroidManifest.xml > work/manifest-xmltree.txt
+python3 - <<'PY'
+from pathlib import Path
+import re
+dump = Path("work/manifest-xmltree.txt").read_text(errors="replace")
+authorities = re.findall(r'android:authorities[^=]*="([^"]+)"', dump)
+if not authorities:
+    raise SystemExit("No provider authorities found in rebuilt APK manifest")
+conflicts = [
+    value for group in authorities for value in group.split(";")
+    if value.startswith("com.gallery20.") and not value.startswith("com.gallery20.ocr.")
+]
+if conflicts:
+    raise SystemExit("Provider authority conflict with stock Gallery: " + ", ".join(conflicts))
+if not any("firebaseinitprovider" in value for value in authorities):
+    print("NOTICE: no explicit firebaseinitprovider entry in final manifest")
+print("Verified provider authorities:", authorities)
+PY
 grep -q 'menu_ocr' "$ROOT/res/menu/album_photo_top_menu.xml"
 grep -q 'GalleryOcrActivity' "$ROOT/AndroidManifest.xml"
 unzip -l work/Transsion-Gallery-OCR.apk | grep -E 'classes[0-9]*\.dex|assets/tessdata/(eng|rus)\.traineddata|lib/.+\.so'
