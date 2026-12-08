@@ -31,6 +31,8 @@ for name, rid in targets.items():
 
 count = 0
 for p in sorted(root.glob("smali*/**/*.smali")):
+    if "/com/gallery20/" not in str(p) and "/com/transsion/" not in str(p):
+        continue
     lines = p.read_text(errors="replace").splitlines()
     hits = [i for i, line in enumerate(lines) if any(n in line for n in needles)]
     if not hits:
