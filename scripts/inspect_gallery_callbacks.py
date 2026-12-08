@@ -24,7 +24,7 @@ for p in sorted((root / "res/menu").glob("*.xml")):
 
 needles = [
     "onMenuItemClick", "setOnMenuItemClickListener", "onOptionsItemSelected",
-    "onMenuItemSelected", "getItemId", "menu_photo_info"
+    "onMenuItemSelected", "menu_photo_info"
 ]
 for name, rid in targets.items():
     needles.append(rid)
