@@ -22,11 +22,21 @@ for p in sorted((root / "res/menu").glob("*.xml")):
         print("\nMENU", p)
         print(txt[:12000])
 
+menu_resources = {}
+for (typ, name), rid in []:
+    pass
+for item in ET.parse(pub).getroot().findall("public") if pub.exists() else []:
+    if item.get("type") == "menu" and item.get("name") == "album_photo_bottom_menu":
+        menu_resources[item.get("name")] = item.get("id", "").lower()
+
 needles = [
     "onMenuItemClick", "setOnMenuItemClickListener", "onOptionsItemSelected",
-    "onMenuItemSelected", "menu_photo_info"
+    "onMenuItemSelected", "menu_photo_info", "Lcom/gallery20/activities/fragment/AbsFragment;->i:",
+    "Landroid/util/ArrayMap;->put", "0x7f0c0001"
 ]
 for name, rid in targets.items():
+    needles.append(rid)
+for rid in menu_resources.values():
     needles.append(rid)
 
 count = 0
