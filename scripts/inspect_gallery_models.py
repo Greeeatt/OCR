@@ -24,3 +24,41 @@ for path in sorted(root.glob("smali*/com/gallery20/**/*.smali")):
         for i, line in enumerate(lines):
             if needles.search(line):
                 print(f"{path.relative_to(root)}:{i+1}: {line.strip()}")
+
+# Manifest identity and resource-ID allocation data needed by the patcher.
+manifest = root / "AndroidManifest.xml"
+if manifest.exists():
+    import xml.etree.ElementTree as ET
+    tree = ET.parse(manifest)
+    mroot = tree.getroot()
+    ns = "{http://schemas.android.com/apk/res/android}"
+    print("\\n### MANIFEST")
+    print("package =", mroot.attrib.get("package"))
+    for element in mroot.iter():
+        name = element.attrib.get(ns + "name")
+        authority = element.attrib.get(ns + "authorities")
+        if name or authority:
+            print(element.tag, "name =", name, "authorities =", authority)
+
+public_xml = root / "res/values/public.xml"
+if public_xml.exists():
+    pub = ET.parse(public_xml).getroot()
+    ids = []
+    for item in pub.findall("public"):
+        if item.attrib.get("type") == "id":
+            try: ids.append((int(item.attrib["id"], 16), item.attrib.get("name")))
+            except (KeyError, ValueError): pass
+    print("\\n### RESOURCE ID ALLOCATION")
+    print("max id =", max(ids) if ids else None)
+    print("count id resources =", len(ids))
+
+top_menu = root / "res/menu/album_photo_top_menu.xml"
+if top_menu.exists():
+    print("\\n### TOP MENU")
+    print(top_menu.read_text(errors="replace"))
+
+fragment = root / "smali/com/gallery20/activities/fragment/PhotoPagerFragment.smali"
+if fragment.exists():
+    methods = [line for line in fragment.read_text(errors="replace").splitlines()
+               if line.startswith(".method") and "onOptionsItemSelected" in line]
+    print("\\n### EXISTING MENU OVERRIDES", methods)
