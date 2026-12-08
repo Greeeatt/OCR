@@ -1,0 +1,53 @@
+name: Inspect Transsion Gallery APK
+
+on:
+  push:
+    branches:
+      - gallery-integration
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Download exact gallery build
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p work
+          curl --fail --location --retry 3 --retry-all-errors \
+            --user-agent "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36" \
+            --referer "https://www.apkmirror.com/" \
+            "https://www.apkmirror.com/wp-content/themes/APKMirror/download.php?id=15127432&key=844472d0c28af77d007687997cae0ef5dde7e3c4" \
+            -o work/transsion-gallery.apk
+          echo "388f189d2cf15b7582f628f7f09a830e0bee803d7c896eaae1a58fb38bc6a6ac  work/transsion-gallery.apk" | sha256sum --check
+          du -h work/transsion-gallery.apk
+      - name: Decode APK resources and bytecode
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            "https://github.com/iBotPeaches/Apktool/releases/download/v2.12.1/apktool_2.12.1.jar" \
+            -o work/apktool.jar
+          echo "66cf4524a4a45a7f56567d08b2c9b6ec237bcdd78cee69fd4a59c8a0243aeafa  work/apktool.jar" | sha256sum --check
+          java -Xmx4g -jar work/apktool.jar d -f -o work/gallery-decoded work/transsion-gallery.apk
+      - name: Report integration points
+        run: python3 scripts/inspect_gallery_apk.py work/gallery-decoded
+      - name: Save decoded source for follow-up
+        uses: actions/upload-artifact@v4
+        with:
+          name: gallery-decompiled-analysis
+          path: |
+            work/gallery-decoded/smali*/com/gallery20/activities/PhotoPagerActivity.smali
+            work/gallery-decoded/smali*/com/gallery20/activities/fragment/PhotoPagerFragment.smali
+            work/gallery-decoded/res/menu/album_photo_*.xml
+            work/gallery-decoded/res/values/public.xml
+          if-no-files-found: warn
+          retention-days: 7
